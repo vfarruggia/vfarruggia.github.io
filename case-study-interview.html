@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Removing Scheduling Bottlenecks — Valeriya Farruggia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        oklch(0.97 0.010 85);
+      --ink:       oklch(0.10 0.005 255);
+      --muted:     oklch(0.42 0.006 255);
+      --border:    oklch(0.87 0.006 255);
+      --surface:   oklch(1 0 0);
+      --green:     oklch(0.70 0.19 152);
+      --green-dk:  oklch(0.52 0.16 155);
+      --green-lt:  oklch(0.95 0.04 152);
+      --neutral-lt:oklch(0.95 0.005 255);
+      --red:       #B91C1C;
+      --red-lt:    oklch(0.96 0.03 27);
+      --red-bd:    oklch(0.88 0.07 27);
+      --f: "Onest", system-ui, sans-serif;
+      --max: 900px;
+      --gap: clamp(1.25rem, 5vw, 3rem);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--f); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 var(--gap); display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-back { font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .nav-back:hover { color: var(--ink); }
+    .nav-id { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    .page { max-width: var(--max); margin: 0 auto; padding: clamp(3rem,8vw,5rem) var(--gap) 6rem; }
+
+    .cs-meta { margin-bottom: 1.75rem; }
+    .cs-meta-line { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .cs-meta-num { color: var(--ink); }
+    .tag { font-size: 0.875rem; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--border); padding: .5rem 1rem; border-radius: 100px; color: var(--ink); white-space: nowrap; }
+
+    h1 { font-size: clamp(2rem,6vw,3.25rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; margin-bottom: 1.25rem; }
+    .cs-subtitle { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; text-wrap: pretty; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 3.5rem; align-items: stretch; }
+    .kpi-card { background: var(--surface); padding: 2rem; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-num { font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+    .kpi-num.green { color: var(--green); }
+    .kpi-label { font-size: 0.875rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
+
+    section { margin-bottom: 3rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.25rem,3vw,1.75rem); font-weight: 700; letter-spacing: -.02em; margin-bottom: 1.25rem; color: var(--ink); text-wrap: pretty; }
+    p { font-size: 1rem; color: var(--ink); line-height: 1.75; margin-bottom: .875rem; text-wrap: pretty; }
+    p:last-child { margin-bottom: 0; }
+
+    .snapshot-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .snapshot-row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--border); }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-key { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: .875rem 1.25rem; background: var(--neutral-lt); border-right: 1px solid var(--border); display: flex; align-items: flex-start; }
+    .snapshot-val { font-size: .9rem; font-weight: 500; color: var(--ink); padding: .875rem 1.25rem; background: var(--surface); line-height: 1.5; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; }
+    .stat-cell { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .stat-num { font-size: clamp(2rem,5vw,3rem); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
+    .stat-num.red { color: var(--red); }
+    .stat-label { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+    .stat-sub { font-size: .72rem; color: oklch(0.62 0.005 255); line-height: 1.4; margin-top: .25rem; }
+
+    .constraints-block { border: 2px solid var(--red-bd); border-radius: 6px; padding: 1.5rem; background: var(--red-lt); }
+    .constraints-block .block-head { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: .5rem; }
+    .constraints-block .block-context { font-size: .875rem; color: var(--ink); line-height: 1.65; margin-bottom: .875rem; }
+    .constraints-block ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .constraints-block li { font-size: .9rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.5; }
+    .constraints-block li::before { content: "→"; position: absolute; left: 0; color: var(--red); font-size: .75rem; top: 3px; }
+
+    .stakeholder-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: .875rem; background: var(--surface); }
+    .stakeholder-table thead { background: var(--surface); }
+    .stakeholder-table th { padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .stakeholder-table th.pain-head { color: var(--red); }
+    .stakeholder-table td { padding: .875rem 1rem; color: var(--ink); border-bottom: 1px solid var(--border); line-height: 1.5; vertical-align: top; background: var(--surface); }
+    .stakeholder-table tr:last-child td { border-bottom: none; }
+    .stakeholder-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .stakeholder-table td:nth-child(3) { color: var(--muted); }
+
+    .problem-block { border-left: 3px solid var(--ink); padding: 1rem 1.5rem; background: var(--neutral-lt); border-radius: 0 4px 4px 0; }
+    .problem-block p { font-size: 1rem; color: var(--ink); font-style: italic; line-height: 1.7; margin-bottom: 0; }
+
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .625rem; }
+    .bullet-list li { font-size: .9375rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.55; }
+    .bullet-list li::before { content: "—"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+    .rca-tree { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; font-family: monospace; font-size: .78rem; line-height: 1.9; color: var(--muted); white-space: pre-wrap; overflow-wrap: break-word; }
+    .rca-tree .root { color: var(--ink); font-weight: 700; font-family: var(--f); font-size: .9rem; }
+    .rca-tree .cause { color: var(--green-dk); font-weight: 600; }
+
+    .decision-block { background: var(--ink); border-radius: 6px; padding: 1.5rem; }
+    .decision-block .decision-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: .75rem; }
+    .decision-block p { font-size: .9375rem; color: oklch(0.80 0.005 255); line-height: 1.65; margin-bottom: 0; }
+    .decision-block strong { color: oklch(0.95 0.005 255); }
+
+    .finding-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
+    .finding-table th { background: var(--surface); padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .finding-table td { padding: .875rem 1rem; vertical-align: top; font-size: .875rem; line-height: 1.55; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .finding-table tr:last-child td { border-bottom: none; }
+    .finding-table td:first-child { color: var(--ink); font-weight: 500; border-right: 1px solid var(--border); }
+    .finding-table td:last-child { color: var(--muted); }
+    .finding-table tr.highlight td { background: var(--green-lt); color: var(--green-dk); }
+    .finding-table tr.highlight td:first-child { color: var(--green-dk); }
+    .finding-table tr.highlight td:last-child { color: var(--green-dk); }
+
+    .model-compare { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .model-col-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .model-col { display: flex; flex-direction: column; background: var(--surface); }
+    .model-col:first-child { border-right: 1px solid var(--border); }
+    .model-header { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .model-header.before { background: var(--red-lt); color: var(--red); }
+    .model-header.after { background: var(--green-lt); color: var(--green-dk); }
+    .model-steps { padding: 1rem; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .model-step { padding: .625rem 1rem; border-radius: 6px; font-size: .82rem; line-height: 1.45; font-weight: 500; }
+    .ms-normal { background: var(--neutral-lt); color: var(--ink); }
+    .ms-pain { background: var(--red-lt); color: var(--red); }
+    .ms-good { background: var(--green-lt); color: var(--green-dk); }
+    .ms-arrow { text-align: center; color: var(--muted); font-size: .75rem; padding: 1px 0; }
+    .model-footer { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; border-top: 1px solid var(--border); }
+    .model-footer.before { color: var(--red); background: var(--red-lt); }
+    .model-footer.after { color: var(--green-dk); background: var(--green-lt); }
+
+    .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--green); border: 1px solid var(--green); border-radius: 6px; overflow: hidden; margin-bottom: 1.25rem; }
+    .result-card { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .result-num { font-size: clamp(1.5rem,3vw,2.25rem); font-weight: 700; letter-spacing: -.02em; color: var(--green); line-height: 1; }
+    .result-label { font-size: 0.875rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+    .result-note { text-align: center; background: var(--green-lt); padding: .625rem; border-radius: 4px; font-size: .875rem; font-weight: 700; color: var(--green-dk); }
+
+    .skills-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+    .cs-nav { display: flex; align-items: center; margin-top: 4rem; width: 100%; padding: 0; }
+    .cs-nav-link { font-size: .875rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .cs-nav-link:last-child { margin-left: auto; }
+    .cs-nav-link:hover { color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .stat-row { grid-template-columns: 1fr; }
+      .snapshot-row { grid-template-columns: 1fr; }
+      .snapshot-key { border-right: none; border-bottom: 1px solid var(--border); }
+      .model-col-grid { grid-template-columns: 1fr; }
+      .model-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-back">← Portfolio</a>
+  <span class="nav-id">Valeriya Farruggia</span>
+</nav>
+
+<div class="page">
+
+  <div class="cs-meta">
+    <p class="cs-meta-line">
+      <span class="cs-meta-num">03</span>
+      <span>·</span>
+      <span>Interview Design</span>
+      <span>·</span>
+      <span>Scheduling Automation</span>
+      <span>·</span>
+      <span>Evaluation Framework</span>
+    </p>
+  </div>
+
+  <h1>Removing Scheduling Bottlenecks from the Interview Workflow</h1>
+  <p class="cs-subtitle">How automating interview scheduling eliminated 8 emails per interview, freed coordinator capacity for evaluation, and introduced role-specific scenario questions that made candidate assessment consistent and comparable across all positions.</p>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-num green">14 → 5</span>
+      <span class="kpi-label">Scheduling steps per interview</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">~8 → 1</span>
+      <span class="kpi-label">Emails exchanged per interview</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">5</span>
+      <span class="kpi-label">Role-specific scenario question sets created</span>
+    </div>
+  </div>
+
+  <!-- PROJECT SNAPSHOT -->
+  <section>
+    <p class="section-label">Project Snapshot</p>
+    <div class="snapshot-list">
+      <div class="snapshot-row">
+        <span class="snapshot-key">My Role</span>
+        <span class="snapshot-val">Operations Lead, sole owner of scheduling redesign and evaluation framework</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Organisation</span>
+        <span class="snapshot-val">Fundacja Prom, resource-constrained NGO, 2-person coordination team</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Scope</span>
+        <span class="snapshot-val">Interview scheduling workflow and candidate evaluation framework: sourcing and application process covered in separate case studies</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Tools</span>
+        <span class="snapshot-val">Google Calendar (Appointment Scheduling) · Google Meet · Google Workspace</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Outcome</span>
+        <span class="snapshot-val">Scheduling steps reduced from 14 to 5; email back-and-forth eliminated; structured role-specific evaluation introduced across all positions</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE PROBLEM -->
+  <section>
+    <p class="section-label">The Problem</p>
+    <h2>Scheduling consumed the coordinator entirely, before evaluation could begin</h2>
+    <div class="stat-row">
+      <div class="stat-cell">
+        <span class="stat-num red">~8 Emails</span>
+        <span class="stat-label">exchanged per interview just to agree on a time slot</span>
+        <span class="stat-sub">multiplied across every open position simultaneously</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">14 Steps</span>
+        <span class="stat-label">in the manual scheduling process</span>
+        <span class="stat-sub">100% coordinator-driven, with no automation at any stage</span>
+      </div>
+    </div>
+    <p>Scheduling interviews required repeated back-and-forth email exchanges between coordinators and candidates to agree on a time. Each interview required an average of 8 emails before confirmation, followed by separate manual steps to create the calendar event, generate a Google Meet link, and send the calendar invite. With multiple positions open simultaneously, scheduling consumed a disproportionate share of operational capacity before any actual interview work had begun.</p>
+    <ul class="bullet-list">
+      <li>With multiple positions open at once, 8 emails per candidate per position meant scheduling could consume an entire working day before a single interview had taken place</li>
+      <li>After the back-and-forth was resolved, the coordinator still had to manually generate a Google Meet link and send a separate calendar invite, adding more steps after confirmation</li>
+      <li>By the time a candidate was booked, there was little capacity left to prepare for the interview itself; evaluation stayed informal not by design, but because the logistics left no room for anything else</li>
+    </ul>
+  </section>
+
+  <!-- WORKING CONSTRAINTS -->
+  <section>
+    <div class="constraints-block">
+      <p class="block-head">Working Constraints</p>
+      <p class="block-context">Fundacja Prom runs on programme grants with no budget for HR or scheduling tooling. Coordinators were already stretched across active programme delivery; adding complexity wasn't viable.</p>
+      <ul>
+        <li>No budget for paid scheduling software beyond Google Workspace</li>
+        <li>Coordinators were balancing interview scheduling with active programme delivery simultaneously</li>
+        <li>Solution had to work across multiple languages and time zones without requiring candidates to create accounts or install apps</li>
+        <li>Evaluation framework had to be simple enough to complete during a live interview, not a dedicated scoring session after</li>
+        <li>Had to be replicable by a second coordinator without extensive briefing</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section>
+    <p class="section-label">Stakeholders</p>
+    <h2>Three groups affected, each with a different success criterion</h2>
+    <table class="stakeholder-table">
+      <thead>
+        <tr><th>Stakeholder</th><th>Success Criterion</th><th class="pain-head">Current Pain Points</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Coordinator</td><td>Zero scheduling overhead, with capacity freed for evaluation and programme delivery</td><td>8+ emails per interview just to find a mutual time; calendar and Meet link created manually after each confirmation</td></tr>
+        <tr><td>Candidate</td><td>Clear, fast scheduling with no ambiguity about next steps</td><td>Confusion after application submission about what would happen next and when</td></tr>
+        <tr><td>Partner Organisation</td><td>Timely placement decisions that don't delay programme starts</td><td>Delays in interview scheduling pushed back placement timelines and programme delivery</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ROOT CAUSE -->
+  <section>
+    <p class="section-label">Root Cause Analysis</p>
+    <h2>Scheduling was the structural failure. Evaluation quality was the downstream consequence.</h2>
+    <div class="problem-block">
+      <p>The back-and-forth was the root cause. Every step (requesting availability, reviewing options, confirming times, generating links) was coordinator-driven with no automation. Evaluation had never been formalised, but it couldn't be: the capacity that should have gone to preparation and assessment was absorbed by logistics before any interview began.</p>
+    </div>
+    <div style="height:1rem;"></div>
+    <div class="rca-tree"><span class="root">Coordinator capacity consumed by scheduling, leaving no room for evaluation quality</span>
+│
+├── <span class="cause">No self-service scheduling tool available</span>
+│       ├── Every time slot negotiated manually by email (~8 per interview)
+│       ├── Calendar event and Meet link created separately after each confirmation
+│       └── Coordinator was the bottleneck for every single booking
+│
+└── <span class="cause">Evaluation gap: a direct consequence of the above</span>
+        ├── Capacity absorbed by logistics left no time to develop a framework
+        ├── Each coordinator used their own approach; no shared standard existed
+        └── Generic questions meant interview answers couldn't be checked against application forms</div>
+  </section>
+
+  <!-- WHAT THE INTERVIEW AUDIT FOUND -->
+  <section>
+    <p class="section-label">What the Interview Audit Found</p>
+    <h2>Scheduling consumed capacity that should have gone to evaluation</h2>
+    <table class="finding-table">
+      <thead><tr><th>Finding</th><th>Implication</th></tr></thead>
+      <tbody>
+        <tr><td>Average of 8 emails exchanged per interview just to confirm a time</td><td>Coordinator time was spent on pure logistics; no evaluation or candidate assessment was happening during this phase</td></tr>
+        <tr><td>Calendar invite and Meet link sent separately after email confirmation</td><td>Two additional manual steps per interview, frequently delayed, and candidates sometimes arrived without a working link</td></tr>
+        <tr class="highlight"><td>Google Calendar's appointment scheduling feature could automate the entire confirmation flow, including Meet link and calendar invite</td><td>Switching to candidate self-scheduling would reduce 14 manual steps to 5 and eliminate all back-and-forth emails, at zero additional cost</td></tr>
+        <tr><td>Questions were generic, not specific to each placement role</td><td>No way to cross-check what candidates said in interview against what they wrote on their application form</td></tr>
+        <tr><td>No scoring guide existed across any of the 5 placement types</td><td>Coordinator impressions varied between assessors and cycles, making placement decisions difficult to justify or review</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- DECISION POINT -->
+  <section>
+    <div class="decision-block">
+      <p class="decision-label">Decision Point</p>
+      <p>The first idea was email templates: faster replies, standardised availability requests, fewer misunderstandings. I considered and ruled it out. A faster email chain is still an email chain. <strong>A templated version of 14 manual steps is still 14 steps: the coordinator is still the scheduling bottleneck, just a slightly quicker one.</strong> Only removing the back-and-forth entirely through candidate self-scheduling would address the root cause. The same logic applied to evaluation: rewording generic questions wouldn't fix the structural gap. Candidates could give nearly identical answers in interview as on their application. Only role-specific scenario questions, one set per placement type, would make answers cross-checkable and assessments comparable across coordinators.</p>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section>
+    <p class="section-label">Interview Scheduling: Before vs. After</p>
+    <h2>14 manual steps became 5. All back-and-forth eliminated.</h2>
+    <div class="model-compare">
+      <div class="model-col-grid">
+        <div class="model-col">
+          <div class="model-header before">Before: 14 steps · ~8 emails</div>
+          <div class="model-steps">
+            <div class="model-step ms-pain">🔥 Coordinator checks own calendar for available slots</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator emails candidate requesting availability (email 1)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Candidate checks their own calendar</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Candidate replies with available times (email 2)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator cross-references both schedules manually</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator follows up if no overlap (emails 3-4)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator drafts confirmation email with agreed time</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator sends confirmation (email 5)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator opens Google Meet and creates a meeting link</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator emails Meet link separately (email 6)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator opens Google Calendar to create the event</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator enters event name, date, time, and duration</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator adds candidate email and sends calendar invite (email 7-8)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-normal">Interview takes place</div>
+          </div>
+          <div class="model-footer before">~8 emails · 14 steps · 100% coordinator-driven · Error-prone</div>
+        </div>
+        <div class="model-col">
+          <div class="model-header after">After: 5 steps · 1 email</div>
+          <div class="model-steps">
+            <div class="model-step ms-good">✓ Coordinator sets available slots once (reusable)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-good">✓ Candidate receives booking link in one email</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-good">✓ Candidate self-selects time slot</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-good">✓ Calendar event + Meet link auto-created and sent to both parties</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-normal">Interview takes place</div>
+          </div>
+          <div class="model-footer after">1 email · 5 steps · Automated confirmation · Calendar synced automatically</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section>
+    <p class="section-label">Results</p>
+    <h2>Scheduling overhead eliminated. Evaluation possible for the first time.</h2>
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-num">14 → 5</span>
+        <span class="result-label">Scheduling steps per interview</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">~8 → 1</span>
+        <span class="result-label">Emails per interview scheduled</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">5 Sets</span>
+        <span class="result-label">Role-specific scenario question sets with scoring guide</span>
+      </div>
+    </div>
+    <div class="result-note">Coordinator scheduling time: near-zero · Candidate self-books from available slots · Additional cost: €0</div>
+    <ul class="bullet-list" style="margin-top:1.25rem;">
+      <li>Coordinator capacity previously absorbed by email back-and-forth was freed entirely for interview preparation and candidate evaluation, the work that actually requires judgement</li>
+      <li>With that capacity available, five role-specific scenario question sets were built from scratch, one per placement type (Kindergartens · Language Kindergartens · Democratic School · Foundation Office · Social Media), each with 4 scenario questions and a scoring guide</li>
+      <li>Candidates could no longer give identical answers in interview as on their application form; scenario questions required applying experience to a specific situation, making cross-checking possible for the first time</li>
+    </ul>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <p class="section-label">Skills Demonstrated</p>
+    <div class="skills-chips">
+      <span class="tag">Workflow Mapping</span>
+      <span class="tag">Process Automation</span>
+      <span class="tag">Scheduling Systems</span>
+      <span class="tag">Evaluation Framework Design</span>
+      <span class="tag">Scenario-based Interviewing</span>
+      <span class="tag">Root Cause Analysis</span>
+      <span class="tag">Google Workspace</span>
+      <span class="tag">Recruitment Operations</span>
+      <span class="tag">Stakeholder Management</span>
+      <span class="tag">Documentation</span>
+      <span class="tag">Operations</span>
+    </div>
+  </section>
+
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a href="case-study-application.html" class="cs-nav-link">← Previous case study</a>
+    <a href="case-study-polish-volunteers.html" class="cs-nav-link">Next case study →</a>
+  </nav>
+
+</div>
+</body>
+</html>

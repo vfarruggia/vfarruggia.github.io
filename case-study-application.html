@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reducing Application Friction — Valeriya Farruggia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        oklch(0.97 0.010 85);
+      --ink:       oklch(0.10 0.005 255);
+      --muted:     oklch(0.42 0.006 255);
+      --border:    oklch(0.87 0.006 255);
+      --surface:   oklch(1 0 0);
+      --green:     oklch(0.70 0.19 152);
+      --green-dk:  oklch(0.52 0.16 155);
+      --green-lt:  oklch(0.95 0.04 152);
+      --neutral-lt:oklch(0.95 0.005 255);
+      --red:       #B91C1C;
+      --red-lt:    oklch(0.96 0.03 27);
+      --red-bd:    oklch(0.88 0.07 27);
+      --f: "Onest", system-ui, sans-serif;
+      --max: 900px;
+      --gap: clamp(1.25rem, 5vw, 3rem);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--f); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 var(--gap); display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-back { font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .nav-back:hover { color: var(--ink); }
+    .nav-id { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    .page { max-width: var(--max); margin: 0 auto; padding: clamp(3rem,8vw,5rem) var(--gap) 6rem; }
+
+    .cs-meta { margin-bottom: 1.75rem; }
+    .cs-meta-line { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .cs-meta-num { color: var(--ink); }
+    .tag { font-size: 0.875rem; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--border); padding: .5rem 1rem; border-radius: 100px; color: var(--ink); white-space: nowrap; }
+
+    h1 { font-size: clamp(2rem,6vw,3.25rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; margin-bottom: 1.25rem; }
+    .cs-subtitle { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; text-wrap: pretty; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 3.5rem; align-items: stretch; }
+    .kpi-card { background: var(--surface); padding: 2rem; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-num { font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+    .kpi-num.green { color: var(--green); }
+    .kpi-label { font-size: 0.875rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
+
+    section { margin-bottom: 3rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.25rem,3vw,1.75rem); font-weight: 700; letter-spacing: -.02em; margin-bottom: 1.25rem; color: var(--ink); text-wrap: pretty; }
+    p { font-size: 1rem; color: var(--ink); line-height: 1.75; margin-bottom: .875rem; text-wrap: pretty; }
+    p:last-child { margin-bottom: 0; }
+
+    .snapshot-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .snapshot-row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--border); }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-key { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: .875rem 1.25rem; background: var(--neutral-lt); border-right: 1px solid var(--border); display: flex; align-items: flex-start; }
+    .snapshot-val { font-size: .9rem; font-weight: 500; color: var(--ink); padding: .875rem 1.25rem; background: var(--surface); line-height: 1.5; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; }
+    .stat-cell { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .stat-num { font-size: clamp(2rem,5vw,3rem); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
+    .stat-num.red { color: var(--red); }
+    .stat-label { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+    .stat-sub { font-size: .72rem; color: oklch(0.62 0.005 255); line-height: 1.4; margin-top: .25rem; }
+
+    .constraints-block { border: 2px solid var(--red-bd); border-radius: 6px; padding: 1.5rem; background: var(--red-lt); }
+    .constraints-block .block-head { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: .5rem; }
+    .constraints-block .block-context { font-size: .875rem; color: var(--ink); line-height: 1.65; margin-bottom: .875rem; }
+    .constraints-block ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .constraints-block li { font-size: .9rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.5; }
+    .constraints-block li::before { content: "→"; position: absolute; left: 0; color: var(--red); font-size: .75rem; top: 3px; }
+
+    .stakeholder-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: .875rem; background: var(--surface); }
+    .stakeholder-table thead { background: var(--surface); }
+    .stakeholder-table th { padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .stakeholder-table th.pain-head { color: var(--red); }
+    .stakeholder-table td { padding: .875rem 1rem; color: var(--ink); border-bottom: 1px solid var(--border); line-height: 1.5; vertical-align: top; background: var(--surface); }
+    .stakeholder-table tr:last-child td { border-bottom: none; }
+    .stakeholder-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .stakeholder-table td:nth-child(3) { color: var(--muted); }
+
+    .problem-block { border-left: 3px solid var(--ink); padding: 1rem 1.5rem; background: var(--neutral-lt); border-radius: 0 4px 4px 0; }
+    .problem-block p { font-size: 1rem; color: var(--ink); font-style: italic; line-height: 1.7; margin-bottom: 0; }
+
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .625rem; }
+    .bullet-list li { font-size: .9375rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.55; }
+    .bullet-list li::before { content: "—"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+    .rca-tree { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; font-family: monospace; font-size: .78rem; line-height: 1.9; color: var(--muted); white-space: pre-wrap; overflow-wrap: break-word; }
+    .rca-tree .root { color: var(--ink); font-weight: 700; font-family: var(--f); font-size: .9rem; }
+    .rca-tree .cause { color: var(--green-dk); font-weight: 600; }
+
+    .decision-block { background: var(--ink); border-radius: 6px; padding: 1.5rem; }
+    .decision-block .decision-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: .75rem; }
+    .decision-block p { font-size: .9375rem; color: oklch(0.80 0.005 255); line-height: 1.65; margin-bottom: 0; }
+    .decision-block strong { color: oklch(0.95 0.005 255); }
+
+    .finding-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
+    .finding-table th { background: var(--surface); padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .finding-table td { padding: .875rem 1rem; vertical-align: top; font-size: .875rem; line-height: 1.55; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .finding-table tr:last-child td { border-bottom: none; }
+    .finding-table td:first-child { color: var(--ink); font-weight: 500; border-right: 1px solid var(--border); }
+    .finding-table td:last-child { color: var(--muted); }
+    .finding-table tr.highlight td { background: var(--green-lt); color: var(--green-dk); }
+    .finding-table tr.highlight td:first-child { color: var(--green-dk); }
+    .finding-table tr.highlight td:last-child { color: var(--green-dk); }
+
+    .model-compare { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .model-col-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .model-col { display: flex; flex-direction: column; background: var(--surface); }
+    .model-col:first-child { border-right: 1px solid var(--border); }
+    .model-header { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .model-header.before { background: var(--red-lt); color: var(--red); }
+    .model-header.after { background: var(--green-lt); color: var(--green-dk); }
+    .model-steps { padding: 1rem; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .model-step { padding: .625rem 1rem; border-radius: 6px; font-size: .82rem; line-height: 1.45; font-weight: 500; }
+    .ms-normal { background: var(--neutral-lt); color: var(--ink); }
+    .ms-pain { background: var(--red-lt); color: var(--red); }
+    .ms-good { background: var(--green-lt); color: var(--green-dk); }
+    .ms-arrow { text-align: center; color: var(--muted); font-size: .75rem; padding: 1px 0; }
+    .model-footer { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; border-top: 1px solid var(--border); }
+    .model-footer.before { color: var(--red); background: var(--red-lt); }
+    .model-footer.after { color: var(--green-dk); background: var(--green-lt); }
+
+    .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--green); border: 1px solid var(--green); border-radius: 6px; overflow: hidden; margin-bottom: 1.25rem; }
+    .result-card { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .result-num { font-size: clamp(1.5rem,3vw,2.25rem); font-weight: 700; letter-spacing: -.02em; color: var(--green); line-height: 1; }
+    .result-label { font-size: 0.875rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+    .result-note { text-align: center; background: var(--green-lt); padding: .625rem; border-radius: 4px; font-size: .875rem; font-weight: 700; color: var(--green-dk); }
+
+    .skills-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+    .cs-nav { display: flex; align-items: center; margin-top: 4rem; width: 100%; padding: 0; }
+    .cs-nav-link { font-size: .875rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .cs-nav-link:last-child { margin-left: auto; }
+    .cs-nav-link:hover { color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .stat-row { grid-template-columns: 1fr; }
+      .snapshot-row { grid-template-columns: 1fr; }
+      .snapshot-key { border-right: none; border-bottom: 1px solid var(--border); }
+      .model-col-grid { grid-template-columns: 1fr; }
+      .model-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-back">← Portfolio</a>
+  <span class="nav-id">Valeriya Farruggia</span>
+</nav>
+
+<div class="page">
+
+  <div class="cs-meta">
+    <p class="cs-meta-line">
+      <span class="cs-meta-num">04</span>
+      <span>·</span>
+      <span>Application Design</span>
+      <span>·</span>
+      <span>Process Redesign</span>
+      <span>·</span>
+      <span>Candidate Experience</span>
+    </p>
+  </div>
+
+  <h1>Reducing Application Friction: From File Download to One-Click Apply</h1>
+  <p class="cs-subtitle">How replacing a downloadable Word document with a structured Google Form eliminated dozens of coordinator interruptions per recruitment cycle, made applying frictionless for candidates, and was replicated across all 5 active project positions at zero cost.</p>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-num green">9 → 3</span>
+      <span class="kpi-label">Application steps for candidate</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">0</span>
+      <span class="kpi-label">Coordinator interruptions per cycle, down from dozens</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num">€0</span>
+      <span class="kpi-label">Additional cost, operated within Google Workspace</span>
+    </div>
+  </div>
+
+  <!-- PROJECT SNAPSHOT -->
+  <section>
+    <p class="section-label">Project Snapshot</p>
+    <div class="snapshot-list">
+      <div class="snapshot-row">
+        <span class="snapshot-key">My Role</span>
+        <span class="snapshot-val">Operations Lead, sole owner of application process redesign</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Organisation</span>
+        <span class="snapshot-val">Fundacja Prom, resource-constrained NGO, 2-person coordination team</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Scope</span>
+        <span class="snapshot-val">Application entry point and form structure: sourcing and interview process covered in separate case studies</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Tools</span>
+        <span class="snapshot-val">Google Forms · Google Sheets · Google Drive</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Outcome</span>
+        <span class="snapshot-val">Dozens of coordinator interruptions per cycle eliminated; deployed across all 5 active project positions using the same template</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE PROBLEM -->
+  <section>
+    <p class="section-label">The Problem</p>
+    <h2>The entry point was broken before candidates had even applied</h2>
+    <div class="stat-row">
+      <div class="stat-cell">
+        <span class="stat-num red">9 Steps</span>
+        <span class="stat-label">to submit one application through the file-based process</span>
+        <span class="stat-sub">four of those steps generated coordinator interruptions</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">Dozens</span>
+        <span class="stat-label">of coordinator interruptions generated per recruitment cycle</span>
+        <span class="stat-sub">before a single candidate had been interviewed</span>
+      </div>
+    </div>
+    <p>The application process required candidates to locate a downloadable Word document inside an information pack, save it locally, complete it, and email it back as an attachment. Many candidates could not find the file, requested edit access to the shared document instead of downloading it, or contacted the coordinator for help before they had even applied. Each application cycle generated dozens of coordinator interruptions (resending files, explaining the same process, and recovering corrupted source documents) before a single candidate had been interviewed. This repeated across every project simultaneously.</p>
+    <ul class="bullet-list">
+      <li>Candidates who couldn't find the file emailed the coordinator for help, generating at minimum two coordinator touchpoints per applicant before the application was even started</li>
+      <li>Multiple candidates attempted to edit the shared original document, corrupting or altering the source file that the coordinator then had to restore and resend individually</li>
+      <li>Even candidates who completed the form correctly had to email it back as an attachment, requiring the coordinator to manually extract and log each submission</li>
+    </ul>
+  </section>
+
+  <!-- WORKING CONSTRAINTS -->
+  <section>
+    <div class="constraints-block">
+      <p class="block-head">Working Constraints</p>
+      <p class="block-context">Fundacja Prom runs on programme grants: no discretionary budget, no dedicated HR or ops staff, no tooling beyond Google Workspace. Every solution had to work within that reality.</p>
+      <ul>
+        <li>No budget for dedicated recruitment or form software</li>
+        <li>Process had to be redesigned using free tools already available to the team</li>
+        <li>Solution needed to be maintainable by a small team without technical support</li>
+        <li>Could not interrupt active recruitment cycles during the redesign</li>
+        <li>Application structure had to remain consistent across multiple simultaneous projects</li>
+        <li>Had to be simple enough to duplicate for any new position in minutes, without technical knowledge or handover documentation</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section>
+    <p class="section-label">Stakeholders</p>
+    <h2>Four groups affected, each with a different success criterion</h2>
+    <table class="stakeholder-table">
+      <thead>
+        <tr><th>Stakeholder</th><th>Success Criterion</th><th class="pain-head">Current Pain Points</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Candidate</td><td>Complete the application in one sitting without coordinator help</td><td>Couldn't find the file; tried to edit the shared original; emailed the coordinator for help before even starting</td></tr>
+        <tr><td>Coordinator</td><td>Zero interruptions before interview stage</td><td>Repeatedly resent files, explained the same process, and restored corrupted documents across every cycle and every project</td></tr>
+        <tr><td>Foundation Management</td><td>Complete, consistent candidate data without follow-up</td><td>Responses came in varying formats with missing fields, and coordinators spent additional time chasing completeness</td></tr>
+        <tr><td>Partner Organisations</td><td>Professional, fast process that reflects well on the programme</td><td>Slow back-and-forth between candidates and coordinator delayed the entire pipeline</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ROOT CAUSE -->
+  <section>
+    <p class="section-label">Root Cause Analysis</p>
+    <h2>The file format was the root cause, not candidate behaviour</h2>
+    <div class="problem-block">
+      <p>Publishing clearer instructions or making the file easier to find were the obvious first responses. Both were ruled out. The problem wasn't discoverability: it was that a file-based workflow had seven distinct failure points, and the coordinator was the recovery mechanism for every one of them.</p>
+    </div>
+    <div style="height:1rem;"></div>
+    <div class="rca-tree"><span class="root">Repetitive coordinator interruptions before interview stage</span>
+│
+├── <span class="cause">Application form was a downloadable Word file</span>
+│       ├── Candidates couldn't locate file in info pack
+│       ├── Candidates attempted to edit shared original → source file corrupted
+│       └── Coordinator had to resend individually to each affected applicant
+│
+├── <span class="cause">No clear "Apply" action in the information pack</span>
+│       └── Candidates had to interpret where to start, entry point was ambiguous
+│
+└── <span class="cause">File-based workflow created multiple downstream failure points</span>
+        ├── Download step: failure if candidate couldn't locate or access file
+        ├── Local save step: failure if device or format issues arose
+        ├── Completion step: unvalidated questions led to incomplete submissions
+        └── Email attachment step: coordinator had to manually log every submission</div>
+  </section>
+
+  <!-- WHAT THE APPLICATION AUDIT FOUND -->
+  <section>
+    <p class="section-label">What the Application Audit Found</p>
+    <h2>Every failure point traceable to the entry format</h2>
+    <table class="finding-table">
+      <thead><tr><th>Finding</th><th>Implication</th></tr></thead>
+      <tbody>
+        <tr><td>The majority of coordinator interruptions occurred before any candidate had submitted an application</td><td>Coordinator capacity was being consumed at the pre-funnel stage, before any recruitment value was created</td></tr>
+        <tr><td>Candidates attempted to edit the shared original document</td><td>Source file corrupted or altered across multiple cycles: coordinator had to restore and resend individually each time</td></tr>
+        <tr class="highlight"><td>Each step in the file-based flow (download → save → complete → email) was a standalone failure point</td><td>Eliminating the format eliminated the failure modes: there was no partial fix available</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section>
+    <p class="section-label">Application Process: Before vs. After</p>
+    <h2>Nine steps became three. Every failure point removed.</h2>
+    <div class="model-compare">
+      <div class="model-col-grid">
+        <div class="model-col">
+          <div class="model-header before">Before: 9 steps</div>
+          <div class="model-steps">
+            <div class="model-step ms-normal">Candidate reads information pack</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Searches for form, often can't find it</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Tries to edit shared original → error</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Emails coordinator for help</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator resends file individually</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-normal">Candidate downloads Word document</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-normal">Completes document locally</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Emails completed document as attachment</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-pain">🔥 Coordinator manually records data</div>
+          </div>
+          <div class="model-footer before">9 steps · 2+ coordinator interruptions per applicant · Manual data entry</div>
+        </div>
+        <div class="model-col">
+          <div class="model-header after">After: 3 steps</div>
+          <div class="model-steps">
+            <div class="model-step ms-good">✓ Clicks "Apply Now" in the information pack</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-good">✓ Completes structured Google Form (validated, required fields)</div>
+            <div class="ms-arrow">↓</div>
+            <div class="model-step ms-good">✓ Submits → confirmation sent automatically, responses logged in Sheets</div>
+          </div>
+          <div class="model-footer after">3 steps · 0 coordinator interruptions · Data auto-logged and structured</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section>
+    <p class="section-label">Results</p>
+    <h2>Dozens of interruptions per cycle, eliminated entirely.</h2>
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-num">9 → 3</span>
+        <span class="result-label">Application steps for candidates</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">0</span>
+        <span class="result-label">Coordinator interruptions before interview, down from dozens</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">5</span>
+        <span class="result-label">Project positions deployed across, all active simultaneously</span>
+      </div>
+    </div>
+    <div class="result-note">Coordinator capacity previously consumed by pre-application support freed entirely for interview preparation and programme delivery</div>
+    <ul class="bullet-list" style="margin-top:1.25rem;">
+      <li>Dozens of coordinator interruptions per cycle (resending files, explaining the same process, recovering corrupted documents) dropped to zero within the first cycle after rollout</li>
+      <li>The form structure was designed to be duplicated for any new position in under 10 minutes, without technical knowledge or handover documentation: any coordinator can run it independently</li>
+      <li>Deployed across all 5 active project positions using the same template, with no additional setup time per project and no cost beyond the existing Google Workspace subscription</li>
+    </ul>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <p class="section-label">Skills Demonstrated</p>
+    <div class="skills-chips">
+      <span class="tag">Journey Mapping</span>
+      <span class="tag">Friction Analysis</span>
+      <span class="tag">Information Architecture</span>
+      <span class="tag">Process Redesign</span>
+      <span class="tag">Root Cause Analysis</span>
+      <span class="tag">Candidate Experience</span>
+      <span class="tag">Recruitment Operations</span>
+      <span class="tag">Google Workspace</span>
+      <span class="tag">Workflow Automation</span>
+      <span class="tag">Scalable System Design</span>
+      <span class="tag">Stakeholder Mapping</span>
+      <span class="tag">Operations</span>
+    </div>
+  </section>
+
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a href="case-study-sourcing.html" class="cs-nav-link">← Previous case study</a>
+    <a href="case-study-interview.html" class="cs-nav-link">Next case study →</a>
+  </nav>
+
+</div>
+</body>
+</html>

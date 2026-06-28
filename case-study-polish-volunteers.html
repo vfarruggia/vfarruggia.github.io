@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a Sustainable International Recruitment Pipeline — Valeriya Farruggia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        oklch(0.97 0.010 85);
+      --ink:       oklch(0.10 0.005 255);
+      --muted:     oklch(0.42 0.006 255);
+      --border:    oklch(0.87 0.006 255);
+      --surface:   oklch(1 0 0);
+      --green:     oklch(0.70 0.19 152);
+      --green-dk:  oklch(0.52 0.16 155);
+      --green-lt:  oklch(0.95 0.04 152);
+      --neutral-lt:oklch(0.95 0.005 255);
+      --red:       #B91C1C;
+      --red-lt:    oklch(0.96 0.03 27);
+      --red-bd:    oklch(0.88 0.07 27);
+      --f: "Onest", system-ui, sans-serif;
+      --max: 900px;
+      --gap: clamp(1.25rem, 5vw, 3rem);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--f); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 var(--gap); display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-back { font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .nav-back:hover { color: var(--ink); }
+    .nav-id { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    .page { max-width: var(--max); margin: 0 auto; padding: clamp(3rem,8vw,5rem) var(--gap) 6rem; }
+
+    .cs-meta { margin-bottom: 1.75rem; }
+    .cs-meta-line { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .cs-meta-num { color: var(--ink); }
+    .tag { font-size: 0.875rem; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--border); padding: .5rem 1rem; border-radius: 100px; color: var(--ink); white-space: nowrap; }
+
+    h1 { font-size: clamp(2rem,6vw,3.25rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; margin-bottom: 1.25rem; }
+    .cs-subtitle { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; text-wrap: pretty; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 3.5rem; align-items: stretch; }
+    .kpi-card { background: var(--surface); padding: 2rem; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-num { font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+    .kpi-num.green { color: var(--green); }
+    .kpi-label { font-size: 0.875rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
+
+    section { margin-bottom: 3rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.25rem,3vw,1.75rem); font-weight: 700; letter-spacing: -.02em; margin-bottom: 1.25rem; color: var(--ink); text-wrap: pretty; }
+    p { font-size: 1rem; color: var(--ink); line-height: 1.75; margin-bottom: .875rem; text-wrap: pretty; }
+    p:last-child { margin-bottom: 0; }
+
+    .snapshot-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .snapshot-row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--border); }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-key { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: .875rem 1.25rem; background: var(--neutral-lt); border-right: 1px solid var(--border); display: flex; align-items: flex-start; }
+    .snapshot-val { font-size: .9rem; font-weight: 500; color: var(--ink); padding: .875rem 1.25rem; background: var(--surface); line-height: 1.5; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; }
+    .stat-cell { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .stat-num { font-size: clamp(2rem,5vw,3rem); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
+    .stat-num.red { color: var(--red); }
+    .stat-label { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+    .stat-sub { font-size: .72rem; color: oklch(0.62 0.005 255); line-height: 1.4; margin-top: .25rem; }
+
+    .constraints-block { border: 2px solid var(--red-bd); border-radius: 6px; padding: 1.5rem; background: var(--red-lt); }
+    .constraints-block .block-head { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: .5rem; }
+    .constraints-block .block-context { font-size: .875rem; color: var(--ink); line-height: 1.65; margin-bottom: .875rem; }
+    .constraints-block ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .constraints-block li { font-size: .9rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.5; }
+    .constraints-block li::before { content: "→"; position: absolute; left: 0; color: var(--red); font-size: .75rem; top: 3px; }
+
+    .stakeholder-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: .875rem; background: var(--surface); }
+    .stakeholder-table thead { background: var(--surface); }
+    .stakeholder-table th { padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .stakeholder-table th.pain-head { color: var(--red); }
+    .stakeholder-table td { padding: .875rem 1rem; color: var(--ink); border-bottom: 1px solid var(--border); line-height: 1.5; vertical-align: top; background: var(--surface); }
+    .stakeholder-table tr:last-child td { border-bottom: none; }
+    .stakeholder-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .stakeholder-table td:nth-child(3) { color: var(--muted); }
+
+    .problem-block { border-left: 3px solid var(--ink); padding: 1rem 1.5rem; background: var(--neutral-lt); border-radius: 0 4px 4px 0; }
+    .problem-block p { font-size: 1rem; color: var(--ink); font-style: italic; line-height: 1.7; margin-bottom: 0; }
+
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .625rem; }
+    .bullet-list li { font-size: .9375rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.55; }
+    .bullet-list li::before { content: "—"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+    .rca-tree { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; font-family: monospace; font-size: .78rem; line-height: 1.9; color: var(--muted); white-space: pre-wrap; overflow-wrap: break-word; }
+    .rca-tree .root { color: var(--ink); font-weight: 700; font-family: var(--f); font-size: .9rem; }
+    .rca-tree .cause { color: var(--green-dk); font-weight: 600; }
+
+    .decision-block { background: var(--ink); border-radius: 6px; padding: 1.5rem; }
+    .decision-block .decision-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: .75rem; }
+    .decision-block p { font-size: .9375rem; color: oklch(0.80 0.005 255); line-height: 1.65; margin-bottom: 0; }
+    .decision-block strong { color: oklch(0.95 0.005 255); }
+
+    .finding-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
+    .finding-table th { background: var(--surface); padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .finding-table td { padding: .875rem 1rem; vertical-align: top; font-size: .875rem; line-height: 1.55; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .finding-table tr:last-child td { border-bottom: none; }
+    .finding-table td:first-child { color: var(--ink); font-weight: 500; border-right: 1px solid var(--border); }
+    .finding-table td:last-child { color: var(--muted); }
+    .finding-table tr.highlight td { background: var(--green-lt); color: var(--green-dk); }
+    .finding-table tr.highlight td:first-child { color: var(--green-dk); }
+    .finding-table tr.highlight td:last-child { color: var(--green-dk); }
+
+    /* FLYWHEEL */
+    .flywheel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2rem; margin-top: 1.25rem; }
+    .flywheel-nodes { display: flex; flex-direction: column; gap: .75rem; }
+    .flywheel-node { display: flex; align-items: center; gap: 1rem; }
+    .fn-dot { width: 36px; height: 36px; border-radius: 50%; background: var(--green); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .875rem; font-weight: 700; }
+    .fn-text { font-size: .9rem; font-weight: 500; color: var(--ink); }
+    .fn-arrow { margin-left: 18px; color: var(--green); font-size: .875rem; opacity: 0.6; }
+    .fn-loop { margin-left: 18px; font-size: .78rem; color: var(--green-dk); font-weight: 600; background: var(--green-lt); padding: .25rem .75rem; border-radius: 100px; display: inline-block; margin-top: .5rem; }
+
+    /* CONTENT COMPARE */
+    .content-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .cc-box { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); }
+    .cc-head { padding: .625rem 1rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .cc-head.before { background: var(--red-lt); color: var(--red); }
+    .cc-head.after { background: var(--green-lt); color: var(--green-dk); }
+    .cc-items { padding: .75rem; display: flex; flex-direction: column; gap: .375rem; background: var(--surface); }
+    .cc-item { padding: .5rem .75rem; border-radius: 4px; font-size: .82rem; line-height: 1.4; font-weight: 500; }
+    .cc-item.bad { background: var(--red-lt); color: var(--red); }
+    .cc-item.good { background: var(--green-lt); color: var(--green-dk); }
+
+    /* GROWTH CHART */
+    .gt-chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; }
+    .gt-chart-wrap svg { width: 100%; height: auto; display: block; }
+    .gt-milestones { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+    .gt-m-year { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .2rem; }
+    .gt-m-count { font-size: 1.1rem; font-weight: 800; color: var(--green); margin-bottom: .375rem; letter-spacing: -.02em; }
+    .gt-m-text { font-size: .78rem; color: var(--muted); line-height: 1.45; margin-bottom: .5rem; }
+    .gt-m-badge { font-size: .68rem; font-weight: 600; color: var(--green-dk); background: var(--green-lt); padding: .2rem .5rem; border-radius: 100px; display: inline-block; }
+
+    .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--green); border: 1px solid var(--green); border-radius: 6px; overflow: hidden; margin-bottom: 1.25rem; }
+    .result-card { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .result-num { font-size: clamp(1.5rem,3vw,2.25rem); font-weight: 700; letter-spacing: -.02em; color: var(--green); line-height: 1; }
+    .result-label { font-size: 0.875rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+    .result-note { text-align: center; background: var(--green-lt); padding: .625rem; border-radius: 4px; font-size: .875rem; font-weight: 700; color: var(--green-dk); }
+
+    .skills-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+    .cs-nav { display: flex; align-items: center; margin-top: 4rem; width: 100%; padding: 0; }
+    .cs-nav-link { font-size: .875rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .cs-nav-link:last-child { margin-left: auto; }
+    .cs-nav-link:hover { color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .stat-row { grid-template-columns: 1fr; }
+      .snapshot-row { grid-template-columns: 1fr; }
+      .snapshot-key { border-right: none; border-bottom: 1px solid var(--border); }
+      .content-compare { grid-template-columns: 1fr; }
+      .gt-milestones { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-back">← Portfolio</a>
+  <span class="nav-id">Valeriya Farruggia</span>
+</nav>
+
+<div class="page">
+
+  <div class="cs-meta">
+    <p class="cs-meta-line">
+      <span class="cs-meta-num">01</span>
+      <span>·</span>
+      <span>Growth Strategy</span>
+      <span>·</span>
+      <span>Content Operations</span>
+      <span>·</span>
+      <span>Pipeline Design</span>
+    </p>
+  </div>
+
+  <h1>Building a Sustainable International Recruitment Pipeline</h1>
+  <p class="cs-subtitle">How I built the outgoing sending pipeline from scratch: establishing the foundation as a recognised sending organisation for the first time, growing from 0 to 7 Polish volunteers active in 9 countries in 2025 (up to 4 simultaneously), and generating €2,400+ in administrative grant revenue along the way.</p>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-num green">0 → 7</span>
+      <span class="kpi-label">Polish volunteers active abroad in 2025 (up to 4 simultaneously)</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">9</span>
+      <span class="kpi-label">Countries: confirmed placements, not enquiries</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">€2,400+</span>
+      <span class="kpi-label">Administrative grant revenue generated (2021–2025)</span>
+    </div>
+  </div>
+
+  <!-- PROJECT SNAPSHOT -->
+  <section>
+    <p class="section-label">Project Snapshot</p>
+    <div class="snapshot-list">
+      <div class="snapshot-row">
+        <span class="snapshot-key">My Role</span>
+        <span class="snapshot-val">Operations Lead + Communications, sole owner of pipeline design and content system</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Organisation</span>
+        <span class="snapshot-val">Fundacja Prom (resource-constrained NGO, small coordination team)</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Scope</span>
+        <span class="snapshot-val">Outgoing volunteer recruitment pipeline: content strategy, alumni activation, template library, and handover documentation</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Tools</span>
+        <span class="snapshot-val">Social media platforms · Google Workspace · Content template library</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Outcome</span>
+        <span class="snapshot-val">0 to 7 active volunteers abroad in 2025; self-reinforcing recruitment loop in place; system documented and coordinator-independent</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE PROBLEM -->
+  <section>
+    <p class="section-label">The Problem</p>
+    <h2>No system, no trust, no pipeline</h2>
+    <div class="stat-row">
+      <div class="stat-cell">
+        <span class="stat-num red">0</span>
+        <span class="stat-label">outgoing placements in the 3 years before the system was built</span>
+        <span class="stat-sub">no pipeline, no content, no process</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">0</span>
+        <span class="stat-label">reusable content templates, alumni contributions, or documented pipeline process</span>
+        <span class="stat-sub">if a coordinator changed, the entire pipeline collapsed</span>
+      </div>
+    </div>
+    <p>Outgoing volunteer recruitment depended entirely on individual coordinator outreach. There was no repeatable system for generating awareness, no content library to draw from, and no mechanism to convert successful alumni into advocates for the programme. Every post was created from scratch. The programme went years without a single outgoing placement.</p>
+    <ul class="bullet-list">
+      <li>Prospective candidates couldn't picture what a placement actually looked like; programme descriptions were institutional and abstract, not motivating</li>
+      <li>Past volunteers wanted to share their experience but had no structured platform or process to do so: an untapped source of authentic, high-trust content</li>
+      <li>The entire recruitment effort was person-dependent: if the coordinator changed, the pipeline collapsed completely, with no documentation to hand over</li>
+    </ul>
+  </section>
+
+  <!-- WORKING CONSTRAINTS -->
+  <section>
+    <div class="constraints-block">
+      <p class="block-head">Working Constraints</p>
+      <p class="block-context">Fundacja Prom runs on programme grants with no communications budget. Growth had to come from the programme itself, not from advertising spend or additional headcount.</p>
+      <ul>
+        <li>No budget for paid social media campaigns or advertising</li>
+        <li>Small communications capacity (one coordinator plus occasional volunteer support)</li>
+        <li>Content had to be produced sustainably without burning out a small team</li>
+        <li>Growth had to be replicable by future coordinators without relying on specific individuals</li>
+        <li>All content had to align with ESC programme compliance requirements</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section>
+    <p class="section-label">Stakeholders</p>
+    <h2>Five groups affected, each with a different success criterion</h2>
+    <table class="stakeholder-table">
+      <thead>
+        <tr><th>Stakeholder</th><th>Success Criterion</th><th class="pain-head">Current Pain Points</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Polish candidates</td><td>Understand what volunteering abroad actually looks like before applying</td><td>Abstract programme descriptions didn't build trust or give candidates a picture of real daily life</td></tr>
+        <tr><td>Coordinator</td><td>Consistent pipeline of outgoing applications without individual-dependent outreach</td><td>Individual outreach was required and would collapse when coordinator changed</td></tr>
+        <tr><td>Foundation Management</td><td>Measurable growth in outgoing placements year over year</td><td>Low and inconsistent numbers reflected poorly on programme engagement and ESC reporting</td></tr>
+        <tr><td>Receiving organisations</td><td>A reliable, recognised Polish sending organisation as a recurring partner</td><td>No established sending partner in Poland to work with consistently; volunteer quality and preparedness varied without a sending organisation framework</td></tr>
+        <tr><td>Alumni volunteers</td><td>Meaningful way to contribute to the programme after their placement</td><td>No structured mechanism to stay connected or share their experience with future candidates</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ROOT CAUSE -->
+  <section>
+    <p class="section-label">Root Cause Analysis</p>
+    <h2>The pipeline depended entirely on individuals, not systems</h2>
+    <div class="problem-block">
+      <p>The programme had no structural engine for building awareness or trust. Everything relied on whoever happened to be coordinator at the time: their energy, their network, their willingness to create content from scratch each cycle. No system meant no compounding.</p>
+    </div>
+    <div style="height:1rem;"></div>
+    <div class="rca-tree"><span class="root">Zero outgoing volunteer placements for years before the system was built</span>
+│
+├── <span class="cause">Not established as a recognised sending organisation</span>
+│       ├── No reputation or digital presence as a sending partner
+│       └── Candidates had no reason to trust us with an international placement
+│
+├── <span class="cause">No trust-building content existed</span>
+│       └── No authentic voices from people who had completed a placement
+│
+├── <span class="cause">No reusable content system</span>
+│       ├── Every post created from scratch each cycle
+│       └── Content quality and quantity depended entirely on individual coordinator
+│
+└── <span class="cause">Alumni not activated as advocates</span>
+        └── No structured mechanism for past volunteers to contribute to the pipeline</div>
+  </section>
+
+  <!-- WHAT THE OUTREACH AUDIT FOUND -->
+  <section>
+    <p class="section-label">What the Outreach Audit Found</p>
+    <h2>To establish ourselves as a recognised sending organisation, we needed content only the alumni could provide</h2>
+    <table class="finding-table">
+      <thead><tr><th>Finding</th><th>Implication</th></tr></thead>
+      <tbody>
+        <tr><td>Prospective candidates said they couldn't picture what daily life on a placement looked like</td><td>Programme descriptions were answering the wrong question: candidates needed social proof, not programme structure</td></tr>
+        <tr><td>Past volunteers actively wanted to share their experience but had no platform or process to do so</td><td>An untapped source of high-trust authentic content was available at zero cost; it only needed a structure to activate it</td></tr>
+        <tr class="highlight"><td>Each successful placement produced a potential content contributor who could speak credibly to the next cohort of prospective candidates</td><td>If alumni were systematically activated, each placement would generate the content that drives the next (a compounding loop requiring no additional spend)</td></tr>
+        <tr><td>Recruitment effort was entirely individual-dependent with no documentation</td><td>If a coordinator changed, the pipeline collapsed (a structural fragility that no amount of individual effort could fix)</td></tr>
+        <tr><td>4 out of 5 prospective volunteers interviewed cited seeing peer stories as a key factor in trusting the organisation and deciding to apply</td><td>Alumni content was the primary trust signal, not programme descriptions. Moving candidates from curious to motivated required real voices, not institutional copy</td></tr>
+        <tr><td>No content library existed; every post started from zero</td><td>3 targeted templates and a reels series would standardise output and decouple quality from individual coordinator skill</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section>
+    <p class="section-label">Recruitment System: Before vs. After</p>
+    <h2>From improvised and individual-dependent to documented and self-reinforcing.</h2>
+    <div class="content-compare">
+      <div class="cc-box">
+        <div class="cc-head before">Before</div>
+        <div class="cc-items">
+          <div class="cc-item bad">No content library; every post from scratch</div>
+          <div class="cc-item bad">Coordinator-dependent, no documentation</div>
+          <div class="cc-item bad">Abstract institutional programme descriptions</div>
+          <div class="cc-item bad">No alumni involvement or activation</div>
+          <div class="cc-item bad">Inconsistent posting cadence</div>
+          <div class="cc-item bad">Pipeline collapsed when coordinator changed</div>
+          <div class="cc-item bad">0 placements for 3 years before the system existed</div>
+        </div>
+      </div>
+      <div class="cc-box">
+        <div class="cc-head after">After</div>
+        <div class="cc-items">
+          <div class="cc-item good">3 targeted templates + reels series (from 0)</div>
+          <div class="cc-item good">Any coordinator can execute from documentation</div>
+          <div class="cc-item good">Authentic volunteer stories building trust</div>
+          <div class="cc-item good">Alumni activated as contributors every cycle</div>
+          <div class="cc-item good">17 posts published 2022–2025 (9 in 2025 alone)</div>
+          <div class="cc-item good">System runs independently of specific individuals</div>
+          <div class="cc-item good">7 volunteers active in 2025, self-sustaining</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GROWTH TIMELINE -->
+  <section>
+    <p class="section-label">Growth Timeline</p>
+    <h2>Year by year: placements, posts, and the compounding effect.</h2>
+    <div class="gt-chart-wrap">
+      <svg viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg">
+        <!-- gridlines -->
+        <line x1="50" y1="150" x2="505" y2="150" stroke="oklch(0.87 0.006 255)" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="50" y1="100" x2="505" y2="100" stroke="oklch(0.87 0.006 255)" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="50" y1="50"  x2="505" y2="50"  stroke="oklch(0.87 0.006 255)" stroke-width="1" stroke-dasharray="4 3"/>
+        <!-- y-axis labels -->
+        <text x="44" y="204" text-anchor="end" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">0</text>
+        <text x="44" y="154" text-anchor="end" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2</text>
+        <text x="44" y="104" text-anchor="end" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">4</text>
+        <text x="44" y="54"  text-anchor="end" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">6</text>
+        <!-- 2020 — 0 active (dot) -->
+        <circle cx="85" cy="200" r="5" fill="#B91C1C"/>
+        <text x="85" y="188" text-anchor="middle" font-size="11" fill="#B91C1C" font-weight="600" font-family="system-ui,sans-serif">0</text>
+        <text x="85" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2020</text>
+        <!-- 2021 — 1 active -->
+        <rect x="130" y="175" width="50" height="25" fill="oklch(0.85 0.10 152)" rx="2"/>
+        <text x="155" y="168" text-anchor="middle" font-size="11" fill="oklch(0.52 0.16 155)" font-weight="600" font-family="system-ui,sans-serif">1</text>
+        <text x="155" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2021</text>
+        <!-- 2022 — 2 active -->
+        <rect x="200" y="150" width="50" height="50" fill="oklch(0.78 0.14 152)" rx="2"/>
+        <text x="225" y="143" text-anchor="middle" font-size="11" fill="oklch(0.52 0.16 155)" font-weight="600" font-family="system-ui,sans-serif">2</text>
+        <text x="225" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2022</text>
+        <!-- 2023 — 4 active -->
+        <rect x="270" y="100" width="50" height="100" fill="oklch(0.72 0.17 152)" rx="2"/>
+        <text x="295" y="93"  text-anchor="middle" font-size="11" fill="oklch(0.52 0.16 155)" font-weight="600" font-family="system-ui,sans-serif">4</text>
+        <text x="295" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2023</text>
+        <!-- 2024 — 5 active -->
+        <rect x="340" y="75"  width="50" height="125" fill="oklch(0.65 0.18 152)" rx="2"/>
+        <text x="365" y="68"  text-anchor="middle" font-size="11" fill="oklch(0.52 0.16 155)" font-weight="600" font-family="system-ui,sans-serif">5</text>
+        <text x="365" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2024</text>
+        <!-- 2025 — 7 active -->
+        <rect x="410" y="25"  width="50" height="175" fill="oklch(0.52 0.16 155)" rx="2"/>
+        <text x="435" y="18"  text-anchor="middle" font-size="13" fill="oklch(0.52 0.16 155)" font-weight="700" font-family="system-ui,sans-serif">7</text>
+        <text x="435" y="222" text-anchor="middle" font-size="11" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif">2025</text>
+        <!-- baseline -->
+        <line x1="50" y1="200" x2="505" y2="200" stroke="oklch(0.42 0.006 255)" stroke-width="1.5"/>
+        <!-- axis label -->
+        <text x="12" y="130" text-anchor="middle" font-size="9" fill="oklch(0.62 0.005 255)" font-family="system-ui,sans-serif" letter-spacing="0.07em" transform="rotate(-90,12,130)">ACTIVE VOLUNTEERS</text>
+      </svg>
+      <div class="gt-milestones">
+        <div>
+          <p class="gt-m-year">2021–2022</p>
+          <p class="gt-m-count">1 → 2 active</p>
+          <p class="gt-m-text">First placement completed. Ex-Volunteer Series launched. 2 posts in 2022, building initial trust with no existing content base.</p>
+          <span class="gt-m-badge">€350 revenue (2021–2022)</span>
+        </div>
+        <div>
+          <p class="gt-m-year">2023–2024</p>
+          <p class="gt-m-count">4 → 5 active</p>
+          <p class="gt-m-text">Template library completed. 3 posts per year. Alumni activation embedded into every cycle. First project in Denmark.</p>
+          <span class="gt-m-badge">€1,280 revenue (2023–2024)</span>
+        </div>
+        <div>
+          <p class="gt-m-year">2025–2026</p>
+          <p class="gt-m-count">7 active · 4 ongoing</p>
+          <p class="gt-m-text">9 posts in 2025 alone (4.5× 2022 volume). Peak: 4 simultaneously active. System running without the person who built it.</p>
+          <span class="gt-m-badge">€2,162 received + projected (2025–2026)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section>
+    <p class="section-label">Results</p>
+    <h2>A self-reinforcing pipeline that no longer depends on any individual.</h2>
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-num">0 → 7</span>
+        <span class="result-label">Polish volunteers active abroad in 2025 (4 simultaneously)</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">9</span>
+        <span class="result-label">Countries reached: confirmed placements</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">€2,400+</span>
+        <span class="result-label">Administrative grant revenue generated (2021–2025)</span>
+      </div>
+    </div>
+    <div class="result-note">17 posts published 2022–2025 · 9 posts in 2025 alone · Additional budget: €0 · 4 volunteers active in 2026 · €1,400 projected 2026 revenue (highest year to date)</div>
+    <ul class="bullet-list" style="margin-top:1.25rem;">
+      <li>4 out of 5 prospective volunteers interviewed cited peer stories as the key factor in trusting the organisation: the alumni content system directly addressed the trust gap that institutional programme descriptions could not</li>
+      <li>Host reputation and word-of-mouth compound beyond coordinator reach: the volunteer completing their ESC project at Fonden Gimle in Roskilde spread the word about us as a sending organisation when they finished in January 2026. The next candidate reached out to us directly, and started at the same host the same day, with no coordinator outreach required</li>
+      <li>The programme now has a self-reinforcing recruitment loop: each new placement generates a future content contributor, which builds trust for the next cohort without requiring the coordinator to restart outreach from scratch each cycle</li>
+      <li>The content system and recruitment process are fully documented, meaning any future coordinator can run the pipeline from day one without needing to rebuild awareness or relationships from nothing</li>
+    </ul>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <p class="section-label">Skills Demonstrated</p>
+    <div class="skills-chips">
+      <span class="tag">Systems Thinking</span>
+      <span class="tag">Pipeline Design</span>
+      <span class="tag">Content Strategy</span>
+      <span class="tag">Stakeholder Activation</span>
+      <span class="tag">Workflow Design</span>
+      <span class="tag">Process Documentation</span>
+      <span class="tag">Alumni Engagement</span>
+      <span class="tag">Communications Operations</span>
+      <span class="tag">Change Management</span>
+      <span class="tag">Scalable System Design</span>
+      <span class="tag">Operations</span>
+    </div>
+  </section>
+
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <a href="case-study-interview.html" class="cs-nav-link">← Previous case study</a>
+    <a href="case-study-sourcing.html" class="cs-nav-link">Next case study →</a>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recruitment Process Redesign — Valeriya Farruggia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       oklch(0.97 0.010 85);
+      --ink:      oklch(0.10 0.005 255);
+      --green:    oklch(0.70 0.19 152);
+      --green-dk: oklch(0.58 0.18 152);
+      --muted:    oklch(0.46 0.006 255);
+      --border:   oklch(0.87 0.006 255);
+      --surface:  oklch(1 0 0);
+      --red:      oklch(0.60 0.18 25);
+      --red-bg:   oklch(0.97 0.02 25);
+      --green-bg: oklch(0.97 0.025 152);
+      --foot-bg:  oklch(0.10 0.005 255);
+      --foot-ink: oklch(0.96 0.005 255);
+
+      --f: "Onest", system-ui, sans-serif;
+      --max: 860px;
+      --gap: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--f);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--gap);
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .nav-back {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--ink); }
+    .nav-id { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+    /* LAYOUT */
+    .page { max-width: var(--max); margin: 0 auto; padding: clamp(3rem, 8vw, 5rem) var(--gap) 5rem; }
+
+    /* HERO */
+    .cs-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; }
+    .tag {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+      border: 1px solid var(--border); padding: 0.28rem 0.8rem;
+      border-radius: 100px; color: var(--ink);
+    }
+    .tag-green { background: var(--green); border-color: var(--green); color: #fff; }
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800; letter-spacing: -0.035em;
+      line-height: 1.05; text-wrap: balance;
+      margin-bottom: 1.25rem;
+    }
+    .cs-intro {
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--muted); max-width: 60ch; line-height: 1.75;
+      margin-bottom: 3rem;
+    }
+    .cs-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border); border-radius: 4px;
+      overflow: hidden; margin-bottom: 4rem;
+      background: var(--surface);
+    }
+    .stat {
+      padding: 1.5rem 1.25rem;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num { font-size: 2.25rem; font-weight: 900; letter-spacing: -0.04em; color: var(--green); line-height: 1; margin-bottom: 0.35rem; }
+    .stat-label { font-size: 0.78rem; font-weight: 500; color: var(--muted); line-height: 1.4; }
+
+    /* SECTION */
+    .cs-section { margin-bottom: 4rem; }
+    .cs-section-label {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem; margin-bottom: 1.75rem;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.1; margin-bottom: 1rem;
+    }
+    p { font-size: 1rem; color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+    p strong { color: var(--ink); font-weight: 600; }
+    p:last-child { margin-bottom: 0; }
+
+    /* BEFORE / AFTER */
+    .ba-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 4px;
+      overflow: hidden; margin-top: 1.5rem;
+    }
+    .ba-col { background: var(--surface); padding: 1.75rem; }
+    .ba-col-head {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .ba-col-head.before { color: var(--red); }
+    .ba-col-head.after  { color: var(--green); }
+    .ba-col-head::before {
+      content: "";
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    }
+    .ba-col-head.before::before { background: var(--red); }
+    .ba-col-head.after::before  { background: var(--green); }
+    .ba-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .ba-list li {
+      font-size: 0.9rem; line-height: 1.55; padding-left: 1.1rem;
+      position: relative; color: var(--muted);
+    }
+    .ba-list li::before { position: absolute; left: 0; font-size: 0.75rem; top: 3px; }
+    .ba-col.before-col .ba-list li::before { content: "✕"; color: var(--red); }
+    .ba-col.after-col  .ba-list li::before { content: "✓"; color: var(--green); }
+
+    /* PROCESS FLOW */
+    .flow { display: flex; flex-direction: column; gap: 0; margin-top: 1.5rem; }
+    .flow-step {
+      display: grid; grid-template-columns: 36px 1fr;
+      gap: 1rem; position: relative;
+      padding-bottom: 1.75rem;
+    }
+    .flow-step:last-child { padding-bottom: 0; }
+    .flow-step::after {
+      content: ""; position: absolute;
+      left: 17px; top: 36px; bottom: 0;
+      width: 2px; background: var(--border);
+    }
+    .flow-step:last-child::after { display: none; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+      position: relative; z-index: 1;
+    }
+    .step-num.old  { background: oklch(0.93 0.01 25); color: var(--red); border: 1.5px solid oklch(0.85 0.05 25); }
+    .step-num.new  { background: var(--green-bg); color: var(--green-dk); border: 1.5px solid oklch(0.82 0.08 152); }
+    .step-body { padding-top: 6px; }
+    .step-title { font-size: 0.9375rem; font-weight: 700; color: var(--ink); margin-bottom: 0.25rem; }
+    .step-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin: 0; }
+
+    /* PROBLEM CALLOUT */
+    .callout {
+      border-left: 3px solid var(--red);
+      background: var(--red-bg);
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 4px 4px 0;
+      margin: 1.5rem 0;
+    }
+    .callout.success { border-left-color: var(--green); background: var(--green-bg); }
+    .callout p { color: var(--ink); margin: 0; font-size: 0.9375rem; }
+    .callout-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--red);
+      margin-bottom: 0.4rem;
+    }
+    .callout.success .callout-label { color: var(--green-dk); }
+
+    /* TOOLS */
+    .tools-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+
+    /* DIVIDER */
+    hr { border: none; border-top: 1px solid var(--border); margin: 4rem 0; }
+
+    /* FOOTER NAV */
+    .cs-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .cs-footer a {
+      font-size: 0.875rem; font-weight: 600; text-decoration: none;
+      color: var(--muted); display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .cs-footer a:hover { color: var(--ink); }
+    .btn-green {
+      font-family: var(--f); font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      text-decoration: none; padding: 0.65rem 1.5rem;
+      border-radius: 100px; background: var(--green); color: #fff;
+      transition: background 0.18s;
+    }
+    .btn-green:hover { background: var(--green-dk); }
+
+    @media (max-width: 640px) {
+      .ba-grid { grid-template-columns: 1fr; }
+      .cs-stats { grid-template-columns: 1fr 1fr; }
+      .cs-stats .stat:nth-child(2) { border-right: none; }
+      .cs-stats .stat:nth-child(3) { border-top: 1px solid var(--border); grid-column: span 2; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
+      .reveal.visible { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-back">← Back to Portfolio</a>
+  <span class="nav-id">Valeriya Farruggia</span>
+</nav>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="reveal">
+    <div class="cs-meta">
+      <span class="tag">Process Improvement</span>
+      <span class="tag">HR Operations</span>
+      <span class="tag">2020 – Present</span>
+      <span class="tag tag-green">↓ 40% mismatched applicants</span>
+    </div>
+    <h1>Recruitment Process Redesign</h1>
+    <p class="cs-intro">
+      The Foundation's volunteer recruitment was generating hundreds of mismatched applications, drowning coordinators in manual email work, and making it impossible to find the right candidates efficiently. This case study documents how I rebuilt the process end to end.
+    </p>
+  </div>
+
+  <!-- STATS -->
+  <div class="cs-stats reveal">
+    <div class="stat">
+      <div class="stat-num">40%</div>
+      <div class="stat-label">Reduction in mismatched applicants per project</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">200+</div>
+      <div class="stat-label">Applications per project before redesign</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">80+</div>
+      <div class="stat-label">International volunteers successfully recruited</div>
+    </div>
+  </div>
+
+  <!-- SITUATION -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">01 — The Situation</p>
+    <h2>A process built on email chains and hope</h2>
+    <p>
+      Volunteer positions were promoted through YouthPortal, info packs sent to international partners, and Facebook group posts. This cast a wide net — but with no filtering built into the entry point, the Foundation received <strong>200–300 applications per project</strong>, the majority of which were not qualified.
+    </p>
+    <p>
+      A significant volume came from non-EU applicants who didn't meet the programme's eligibility requirements. These candidates appeared on the system's list of eligible countries and would apply in high volume across multiple projects in multiple countries simultaneously — not out of bad intent, but because the system made it easy to do so with no friction or filtering.
+    </p>
+    <p>
+      EU applicants also submitted incomplete or very low-effort applications — single-sentence motivation statements, missing documents — adding to the pile coordinators had to manually triage.
+    </p>
+
+    <div class="callout">
+      <p class="callout-label">Core problem</p>
+      <p>The application entry point had no friction, no filtering, and no pre-qualification — anyone could apply to anything, and coordinators bore 100% of the cost of sorting it out.</p>
+    </div>
+  </div>
+
+  <!-- BEFORE / AFTER — APPLICATION -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">02 — Before vs. After: Application Process</p>
+    <h2>From manual email loops to a self-serve form</h2>
+    <p>
+      The original application process required candidates to email the Foundation, wait to receive a Word document form, fill it out, and email it back — along with a CV and a motivation letter. Every step was manual on both sides.
+    </p>
+
+    <div class="ba-grid">
+      <div class="ba-col before-col">
+        <div class="ba-col-head before">Before</div>
+        <ul class="ba-list">
+          <li>Candidate emails the Foundation to request an application form</li>
+          <li>Coordinator manually emails back a Word document</li>
+          <li>Candidate fills in the form and emails it back</li>
+          <li>CV + motivation letter required separately</li>
+          <li>Many forms returned incomplete or with one-sentence responses</li>
+          <li>Coordinator manually reads and compares each application individually</li>
+          <li>No standardized way to compare candidates side by side</li>
+        </ul>
+      </div>
+      <div class="ba-col after-col">
+        <div class="ba-col-head after">After</div>
+        <ul class="ba-list">
+          <li>Application form link included in the info pack — one click to open</li>
+          <li>Google Form: candidates fill in and submit directly, no email exchange</li>
+          <li>Multiple-choice questions reduce drop-off and speed up completion</li>
+          <li>Motivation letter removed — replaced with targeted written questions</li>
+          <li>All submissions auto-collect in Google Sheets</li>
+          <li>Coordinators compare candidates side by side in one spreadsheet</li>
+          <li>No downloading, forwarding, or chasing incomplete documents</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEFORE / AFTER — SOURCING -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">03 — Before vs. After: Candidate Sourcing</p>
+    <h2>From broadcasting to targeted partner sourcing</h2>
+    <p>
+      The original model broadcast the opportunity as widely as possible and hoped the right candidates would apply. The redesign shifted the model: instead of filtering volume after the fact, the goal became sourcing quality candidates before they apply.
+    </p>
+
+    <div class="ba-grid">
+      <div class="ba-col before-col">
+        <div class="ba-col-head before">Before</div>
+        <ul class="ba-list">
+          <li>Info packs sent broadly to all international partners</li>
+          <li>Posted in large, general Facebook groups</li>
+          <li>YouthPortal listing with minimal filtering at entry</li>
+          <li>Any applicant from listed countries could apply for any project</li>
+          <li>200–300 applications per project, majority mismatched</li>
+          <li>Coordinators did 100% of the filtering work post-application</li>
+        </ul>
+      </div>
+      <div class="ba-col after-col">
+        <div class="ba-col-head after">After</div>
+        <ul class="ba-list">
+          <li>Info pack link added to YouthPortal entry — full context before applying</li>
+          <li>Focus shifted to long-term, trusted partner organizations for pre-selection</li>
+          <li>Partners pre-screen candidates from their networks before referring</li>
+          <li>Referred candidates arrive already broadly qualified</li>
+          <li>Volume reduced; quality of incoming applications significantly higher</li>
+          <li>Pre-selection work distributed to partners who know their candidates</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <p class="callout-label">Outcome</p>
+      <p>Mismatched applications dropped by at least 40% per project. Applications now arrive from known partner networks, pre-qualified, rather than from mass-broadcast channels.</p>
+    </div>
+  </div>
+
+  <!-- BEFORE / AFTER — INTERVIEWS -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">04 — Before vs. After: Interview Process</p>
+    <h2>Smarter questions, self-scheduling, less admin</h2>
+    <p>
+      The interview stage had two problems: the questions were generic and didn't reveal much about a candidate's true fit, and the scheduling itself was a back-and-forth email chain between candidate and coordinator.
+    </p>
+
+    <div class="ba-grid">
+      <div class="ba-col before-col">
+        <div class="ba-col-head before">Before</div>
+        <ul class="ba-list">
+          <li>Generic interview questions not specific to volunteer programme realities</li>
+          <li>Little insight into candidate's actual motivations or readiness</li>
+          <li>Scheduling done by email — multiple rounds to find a mutual time</li>
+          <li>Cancellations required another email exchange to remove from calendar</li>
+          <li>High coordinator time cost per interview scheduled</li>
+        </ul>
+      </div>
+      <div class="ba-col after-col">
+        <div class="ba-col-head after">After</div>
+        <ul class="ba-list">
+          <li>Behavioral questions added — context-specific to volunteer life in Poland</li>
+          <li>Questions surface true motivations, expectations, and readiness</li>
+          <li>Interview slots published on Google Calendar — candidates self-schedule</li>
+          <li>Appointments appear automatically on coordinator's calendar</li>
+          <li>Cancellations handled by the candidate via the same link — auto-removed</li>
+          <li>Near-zero coordinator time cost on scheduling logistics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW PROCESS FLOW -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">05 — The New End-to-End Flow</p>
+    <h2>From first contact to onboarded volunteer</h2>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-num new">1</div>
+        <div class="step-body">
+          <p class="step-title">Opportunity published on YouthPortal with info pack link</p>
+          <p class="step-desc">Candidates can read full project context before deciding to apply. Reduces low-intent applications.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">2</div>
+        <div class="step-body">
+          <p class="step-title">Trusted partners pre-screen and refer candidates</p>
+          <p class="step-desc">Long-term partner organizations promote the opportunity within their networks and refer candidates they consider a good fit.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">3</div>
+        <div class="step-body">
+          <p class="step-title">Candidate completes Google Form application</p>
+          <p class="step-desc">Multiple-choice screening questions plus targeted written responses. Submitted directly — no email exchange or document attachments required.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">4</div>
+        <div class="step-body">
+          <p class="step-title">Applications reviewed side by side in Google Sheets</p>
+          <p class="step-desc">All submissions auto-populate a shared spreadsheet. Coordinators compare candidates in one view and shortlist without manual data entry.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">5</div>
+        <div class="step-body">
+          <p class="step-title">Shortlisted candidates self-schedule interview</p>
+          <p class="step-desc">Candidates pick from published Google Calendar slots. Appointment appears on coordinator calendar automatically.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">6</div>
+        <div class="step-body">
+          <p class="step-title">Structured behavioral interview</p>
+          <p class="step-desc">Questions designed to surface motivations, expectations, and readiness for volunteer life in Poland — not generic competency questions.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num new">7</div>
+        <div class="step-body">
+          <p class="step-title">Selection decision + onboarding</p>
+          <p class="step-desc">Decision made with more confidence, based on better data from application form + interview. Candidate moves to onboarding.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="cs-section reveal">
+    <p class="cs-section-label">06 — Tools Used</p>
+    <h2>Simple tools, well configured</h2>
+    <p>No expensive HR software. The entire redesign was built on tools the team already had access to, configured to work together as a system.</p>
+    <div class="tools-row">
+      <span class="tag">Google Forms</span>
+      <span class="tag">Google Sheets</span>
+      <span class="tag">Google Calendar</span>
+      <span class="tag">YouthPortal</span>
+      <span class="tag">Partner network outreach</span>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- FOOTER NAV -->
+  <div class="cs-footer">
+    <a href="index.html">← All Projects</a>
+    <a href="mailto:v_farruggia@protonmail.com" class="btn-green">Get in Touch →</a>
+  </div>
+
+</div>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }),
+    { threshold: 0.08 }
+  );
+  reveals.forEach(el => io.observe(el));
+  document.querySelectorAll('.reveal').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('visible');
+  });
+</script>
+</body>
+</html>

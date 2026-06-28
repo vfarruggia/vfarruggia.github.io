@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Targeted International Talent Sourcing — Valeriya Farruggia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        oklch(0.97 0.010 85);
+      --ink:       oklch(0.10 0.005 255);
+      --muted:     oklch(0.42 0.006 255);
+      --border:    oklch(0.87 0.006 255);
+      --surface:   oklch(1 0 0);
+      --green:     oklch(0.70 0.19 152);
+      --green-dk:  oklch(0.52 0.16 155);
+      --green-lt:  oklch(0.95 0.04 152);
+      --neutral-lt:oklch(0.95 0.005 255);
+      --red:       #B91C1C;
+      --red-lt:    oklch(0.96 0.03 27);
+      --red-bd:    oklch(0.88 0.07 27);
+      --f: "Onest", system-ui, sans-serif;
+      --max: 900px;
+      --gap: clamp(1.25rem, 5vw, 3rem);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--f); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 var(--gap); display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-back { font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .nav-back:hover { color: var(--ink); }
+    .nav-id { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    .page { max-width: var(--max); margin: 0 auto; padding: clamp(3rem,8vw,5rem) var(--gap) 6rem; }
+
+    /* CS META — typography style matching home page */
+    .cs-meta { margin-bottom: 1.75rem; }
+    .cs-meta-line { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .cs-meta-num { color: var(--ink); }
+
+    /* chips used only for skills — no hover */
+    .tag { font-size: 0.875rem; font-weight: 600; letter-spacing: .02em; border: 1px solid var(--border); padding: .5rem 1rem; border-radius: 100px; color: var(--ink); white-space: nowrap; }
+
+    h1 { font-size: clamp(2rem,6vw,3.25rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; margin-bottom: 1.25rem; }
+    .cs-subtitle { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; text-wrap: pretty; }
+
+    /* KPI STRIP */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 3.5rem; align-items: stretch; }
+    .kpi-card { background: var(--surface); padding: 2rem; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-num { font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+    .kpi-num.green { color: var(--green); }
+    .kpi-num.red { color: var(--red); }
+    .kpi-label { font-size: 0.875rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
+
+    section { margin-bottom: 3rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.25rem,3vw,1.75rem); font-weight: 700; letter-spacing: -.02em; margin-bottom: 1.25rem; color: var(--ink); text-wrap: pretty; }
+    p { font-size: 1rem; color: var(--ink); line-height: 1.75; margin-bottom: .875rem; text-wrap: pretty; }
+    p:last-child { margin-bottom: 0; }
+
+    /* PROJECT SNAPSHOT — clean list, no grid */
+    .snapshot-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .snapshot-row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--border); }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-key { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: .875rem 1.25rem; background: var(--neutral-lt); border-right: 1px solid var(--border); display: flex; align-items: flex-start; }
+    .snapshot-val { font-size: .9rem; font-weight: 500; color: var(--ink); padding: .875rem 1.25rem; background: var(--surface); line-height: 1.5; }
+
+    /* STAT CALLOUT */
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; }
+    .stat-cell { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .stat-num { font-size: clamp(2rem,5vw,3rem); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
+    .stat-num.red { color: var(--red); }
+    .stat-label { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+    .stat-sub { font-size: .72rem; color: oklch(0.62 0.005 255); line-height: 1.4; margin-top: .25rem; }
+
+    /* CONSTRAINTS — red */
+    .constraints-block { border: 2px solid var(--red-bd); border-radius: 6px; padding: 1.5rem; background: var(--red-lt); }
+    .constraints-block .block-head { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: .5rem; }
+    .constraints-block .block-context { font-size: .875rem; color: var(--ink); line-height: 1.65; margin-bottom: .875rem; }
+    .constraints-block ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .constraints-block li { font-size: .9rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.5; }
+    .constraints-block li::before { content: "→"; position: absolute; left: 0; color: var(--red); font-size: .75rem; top: 3px; }
+
+    /* STAKEHOLDER TABLE — white bg, red pain column header */
+    .stakeholder-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: .875rem; background: var(--surface); }
+    .stakeholder-table thead { background: var(--surface); }
+    .stakeholder-table th { padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .stakeholder-table th.pain-head { color: var(--red); }
+    .stakeholder-table td { padding: .875rem 1rem; color: var(--ink); border-bottom: 1px solid var(--border); line-height: 1.5; vertical-align: top; background: var(--surface); }
+    .stakeholder-table tr:last-child td { border-bottom: none; }
+    .stakeholder-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .stakeholder-table td:nth-child(3) { color: var(--muted); }
+
+    /* PROBLEM CALLOUT */
+    .problem-block { border-left: 3px solid var(--ink); padding: 1rem 1.5rem; background: var(--neutral-lt); border-radius: 0 4px 4px 0; }
+    .problem-block p { font-size: 1rem; color: var(--ink); font-style: italic; line-height: 1.7; margin-bottom: 0; }
+
+    /* BULLET LIST */
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .625rem; }
+    .bullet-list li { font-size: .9375rem; color: var(--ink); padding-left: 1.25rem; position: relative; line-height: 1.55; }
+    .bullet-list li::before { content: "—"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+    /* ROOT CAUSE TREE */
+    .rca-tree { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; font-family: monospace; font-size: .78rem; line-height: 1.9; color: var(--muted); white-space: pre-wrap; overflow-wrap: break-word; }
+    .rca-tree .root { color: var(--ink); font-weight: 700; font-family: var(--f); font-size: .9rem; }
+    .rca-tree .cause { color: var(--green-dk); font-weight: 600; }
+
+    /* DECISION POINT */
+    .decision-block { background: var(--ink); border-radius: 6px; padding: 1.5rem; }
+    .decision-block .decision-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: .75rem; }
+    .decision-block p { font-size: .9375rem; color: oklch(0.80 0.005 255); line-height: 1.65; margin-bottom: 0; }
+    .decision-block strong { color: oklch(0.95 0.005 255); }
+
+    /* FINDING TABLE — white bg, green highlight row */
+    .finding-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
+    .finding-table th { background: var(--surface); padding: .75rem 1rem; text-align: left; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .finding-table td { padding: .875rem 1rem; vertical-align: top; font-size: .875rem; line-height: 1.55; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .finding-table tr:last-child td { border-bottom: none; }
+    .finding-table td:first-child { color: var(--ink); font-weight: 500; border-right: 1px solid var(--border); }
+    .finding-table td:last-child { color: var(--muted); }
+    .finding-table tr.highlight td { background: var(--green-lt); color: var(--green-dk); }
+    .finding-table tr.highlight td:first-child { color: var(--green-dk); }
+    .finding-table tr.highlight td:last-child { color: var(--green-dk); }
+
+    /* MODEL COMPARE — unified container */
+    .model-compare { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .model-col-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .model-col { display: flex; flex-direction: column; background: var(--surface); }
+    .model-col:first-child { border-right: 1px solid var(--border); }
+    .model-header { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .model-header.before { background: var(--red-lt); color: var(--red); }
+    .model-header.after { background: var(--green-lt); color: var(--green-dk); }
+    .model-steps { padding: 1rem; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .model-step { padding: .625rem 1rem; border-radius: 6px; font-size: .82rem; line-height: 1.45; font-weight: 500; }
+    .ms-normal { background: var(--neutral-lt); color: var(--ink); }
+    .ms-pain { background: var(--red-lt); color: var(--red); }
+    .ms-good { background: var(--green-lt); color: var(--green-dk); }
+    .ms-arrow { text-align: center; color: var(--muted); font-size: .75rem; padding: 1px 0; }
+    .model-footer { padding: .75rem 1.25rem; font-size: .72rem; font-weight: 700; border-top: 1px solid var(--border); }
+    .model-footer.before { color: var(--red); background: var(--red-lt); }
+    .model-footer.after { color: var(--green-dk); background: var(--green-lt); }
+
+    /* RESULTS */
+    .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--green); border: 1px solid var(--green); border-radius: 6px; overflow: hidden; margin-bottom: 1.25rem; }
+    .result-card { background: var(--surface); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+    .result-num { font-size: clamp(1.5rem,3vw,2.25rem); font-weight: 700; letter-spacing: -.02em; color: var(--green); line-height: 1; }
+    .result-label { font-size: 0.875rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+    .result-note { text-align: center; background: var(--green-lt); padding: .625rem; border-radius: 4px; font-size: .875rem; font-weight: 700; color: var(--green-dk); }
+
+    .skills-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+    /* PREV / NEXT NAV */
+    .cs-nav { display: flex; align-items: center; margin-top: 4rem; width: 100%; padding: 0; }
+    .cs-nav-link { font-size: .875rem; font-weight: 600; text-decoration: none; color: var(--muted); display: flex; align-items: center; gap: .4rem; transition: color .15s; }
+    .cs-nav-link:last-child { margin-left: auto; }
+    .cs-nav-link:hover { color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .stat-row { grid-template-columns: 1fr; }
+      .snapshot-row { grid-template-columns: 1fr; }
+      .snapshot-key { border-right: none; border-bottom: 1px solid var(--border); }
+      .model-col-grid { grid-template-columns: 1fr; }
+      .model-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-back">← Portfolio</a>
+  <span class="nav-id">Valeriya Farruggia</span>
+</nav>
+
+<div class="page">
+
+  <!-- CS META — typography matching home page -->
+  <div class="cs-meta">
+    <p class="cs-meta-line">
+      <span class="cs-meta-num">02</span>
+      <span>·</span>
+      <span>Talent Sourcing</span>
+      <span>·</span>
+      <span>HR Operations</span>
+      <span>·</span>
+      <span>Stakeholder Management</span>
+    </p>
+  </div>
+
+  <h1>Cutting Unsuitable Applications by 40% Without Budget or New Tools</h1>
+  <p class="cs-subtitle">The sourcing model was generating volume, not quality. I redesigned it around existing partner relationships, moving pre-screening upstream and eliminating manual eligibility filtering for the coordinator.</p>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-num red">200–300</span>
+      <span class="kpi-label">Applications per position, mostly unsuitable</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num green">100%</span>
+      <span class="kpi-label">Partner-qualified candidates meeting eligibility</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-num">€0</span>
+      <span class="kpi-label">Additional budget required</span>
+    </div>
+  </div>
+
+  <!-- PROJECT SNAPSHOT — clean list -->
+  <section>
+    <p class="section-label">Project Snapshot</p>
+    <div class="snapshot-list">
+      <div class="snapshot-row">
+        <span class="snapshot-key">My Role</span>
+        <span class="snapshot-val">Operations Lead — sole owner of sourcing redesign</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Organisation</span>
+        <span class="snapshot-val">Fundacja Prom — small NGO, 2-person coordination team</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Scope</span>
+        <span class="snapshot-val">Sourcing strategy only — application form and interview process covered in separate case studies</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Tools</span>
+        <span class="snapshot-val">Email · Partner network · ESC platform listings</span>
+      </div>
+      <div class="snapshot-row">
+        <span class="snapshot-key">Outcome</span>
+        <span class="snapshot-val">40% fewer unsuitable applications across 5 positions; coordinator time freed from eligibility filtering</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE PROBLEM -->
+  <section>
+    <p class="section-label">The Problem</p>
+    <h2>The right candidates existed. We just couldn't reach them.</h2>
+    <div class="stat-row">
+      <div class="stat-cell">
+        <span class="stat-num red">200–300</span>
+        <span class="stat-label">Applications per position via public channels</span>
+        <span class="stat-sub">mostly unsuitable — for a single volunteering role</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">€0</span>
+        <span class="stat-label">Budget for screening software</span>
+        <span class="stat-sub">every application reviewed by hand</span>
+      </div>
+    </div>
+    <p>The foundation needed to recruit volunteers from specific non-EU partner countries — a requirement tied directly to ESC programme compliance. Eligibility criteria were always published in every post. But candidates from broader public audiences applied anyway, either not reading the requirements or hoping to qualify regardless.</p>
+    <ul class="bullet-list">
+      <li>Candidates from eligible non-EU countries who didn't meet the required qualifications and experience for the role were applying in large numbers despite published criteria</li>
+      <li>With no screening software and a 2-person team, coordinators reviewed every single application manually: 200 to 300 per open position</li>
+      <li>The real problem wasn't filtering better, it was that public channels couldn't reach the right communities in the first place</li>
+    </ul>
+  </section>
+
+  <!-- WORKING CONSTRAINTS -->
+  <section>
+    <div class="constraints-block">
+      <p class="block-head">Working Constraints</p>
+      <p class="block-context">Fundacja Prom is a small NGO running on programme grants — no discretionary budget, no dedicated HR or ops staff, no tooling beyond Google Workspace. Every solution had to work within that reality.</p>
+      <ul>
+        <li>No budget for recruitment software, paid sourcing platforms, or advertising</li>
+        <li>2 coordinators managing multiple international projects simultaneously — adding process complexity wasn't an option</li>
+        <li>Active recruitment cycles couldn't be paused or delayed during the redesign</li>
+        <li>Solution had to rely entirely on free tools and relationships already in place</li>
+        <li>Had to be simple enough for any future coordinator to run without handover documentation</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section>
+    <p class="section-label">Stakeholders</p>
+    <h2>Five groups affected — each with a different success criterion</h2>
+    <table class="stakeholder-table">
+      <thead><tr><th>Stakeholder</th><th>Success Criterion</th><th class="pain-head">Current Pain Points</th></tr></thead>
+      <tbody>
+        <tr><td>Coordinator</td><td>Start screening with qualified, eligible candidates</td><td>Most screening time spent on unsuitable applications</td></tr>
+        <tr><td>Volunteer Candidates</td><td>Find the programme through a trusted, local source</td><td>Public posts didn't reach their communities — or reached people who didn't meet requirements</td></tr>
+        <tr><td>Partner Organisations</td><td>Be part of the sourcing process</td><td>No structured connection to the sourcing process — only receiving announcements</td></tr>
+        <tr><td>Foundation Management</td><td>Programme compliance — only eligible candidates placed</td><td>High unsuitable volume created compliance risk</td></tr>
+        <tr><td>Receiving Organisations</td><td>Motivated, prepared volunteers</td><td>Inconsistent candidate quality from open broadcast model</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ROOT CAUSE -->
+  <section>
+    <p class="section-label">Root Cause Analysis</p>
+    <h2>The channel, not the information, was the problem</h2>
+    <div class="problem-block">
+      <p>Eligibility criteria were always published. The issue was that public channels distributed posts to broad, mixed audiences — most of them outside the target countries. Candidates applied speculatively. The coordinator was left filtering the result.</p>
+    </div>
+    <div style="height:1rem;"></div>
+    <div class="rca-tree"><span class="root">High volume of unsuitable applications requiring manual coordinator review</span>
+│
+├── <span class="cause">Public channels reached audiences beyond target countries</span>
+│       ├── Posts visible to anyone — not scoped to eligible communities
+│       └── Candidates applied speculatively despite published eligibility criteria
+│
+├── <span class="cause">No channel existed to reach the right communities directly</span>
+│       └── Foundation had no local presence in target non-EU countries
+│
+└── <span class="cause">Partner organisations were underused as a sourcing channel</span>
+        └── Partners had deep community reach in exactly the target countries</div>
+  </section>
+
+  <!-- DISCOVERY FINDINGS -->
+  <section>
+    <p class="section-label">What the Sourcing Audit Found</p>
+    <h2>Partners already had the reach we didn't</h2>
+    <table class="finding-table">
+      <thead><tr><th>Finding</th><th>Implication</th></tr></thead>
+      <tbody>
+        <tr><td>Partner organisations operated directly in target non-EU countries with established community trust</td><td>They could reach eligible candidates the foundation had no access to through public posts</td></tr>
+        <tr class="highlight"><td>Partners included organisations working with youth with fewer opportunities — a hard-to-reach group the ESC programme specifically exists to serve</td><td>Activating partners would expand access to underrepresented candidates, not just improve quality</td></tr>
+        <tr><td>Partners could explain the programme in person, in local language, in context</td><td>Candidates arrived already understanding requirements — not discovering them mid-application</td></tr>
+        <tr><td>Partners were currently passive recipients of announcements</td><td>Activating them required only a briefing and a referral ask — no cost, no new tools</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- DECISION POINT -->
+  <section>
+    <div class="decision-block">
+      <p class="decision-label">Decision Point</p>
+      <p>Since criteria were already in every post, making them more prominent — bolder text, a checklist at the top — was the obvious first idea. I considered it and ruled it out. <strong>The problem wasn't that candidates couldn't read the requirements. It was that public channels distributed posts to people in the wrong countries entirely.</strong> Better formatting wouldn't fix a reach problem. We stopped public advertising to non-EU candidates not because it was too expensive, but because it was reaching the wrong people while the right candidates — including youth with fewer opportunities that the ESC programme is designed to reach — weren't finding us at all. Turning to partners who already operated inside those communities was the only lever that addressed the actual gap.</p>
+    </div>
+  </section>
+
+  <!-- SOURCING MODEL COMPARISON -->
+  <section>
+    <p class="section-label">Sourcing Model — Before vs. After</p>
+    <img src="Container.png" alt="Funnel diagram comparing before (unfiltered broadcast) and after (partner-filtered) sourcing approach" style="width: 100%; height: auto; display: block; border-radius: 6px;">
+  </section>
+
+  <!-- RESULTS -->
+  <section>
+    <p class="section-label">Results</p>
+    <h2>Fewer applications. Better pool. Wider reach. No cost.</h2>
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-num">−40%</span>
+        <span class="result-label">Unsuitable applications across 5 advertised positions</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">100%</span>
+        <span class="result-label">Partner-qualified candidates meeting eligibility criteria</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num">€0</span>
+        <span class="result-label">Additional cost or tooling required</span>
+      </div>
+    </div>
+    <div class="result-note">Coordinator eligibility filtering workload eliminated for partner-qualified candidates within one cycle</div>
+    <ul class="bullet-list" style="margin-top:1.25rem;">
+      <li>Previously, 200–300 unsuitable applications per position arrived through public channels. After the shift, partner outreach across 5 simultaneous positions produced a pool that was 40% smaller and significantly better matched.</li>
+      <li>Partners also surfaced candidates with fewer opportunities — young people in their communities who would never have found the programme through a public post, and who the ESC programme specifically exists to reach.</li>
+      <li>The foundation gained access to communities it had no direct presence in, without hiring, advertising, or building any new infrastructure.</li>
+    </ul>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <p class="section-label">Skills Demonstrated</p>
+    <div class="skills-chips">
+      <span class="tag">Process Analysis</span>
+      <span class="tag">Sourcing Strategy</span>
+      <span class="tag">Stakeholder Management</span>
+      <span class="tag">Root Cause Analysis</span>
+      <span class="tag">Workflow Redesign</span>
+      <span class="tag">Change Management</span>
+      <span class="tag">Documentation</span>
+    </div>
+  </section>
+
+  <!-- PREV / NEXT -->
+  <nav class="cs-nav" aria-label="Case study navigation">
+    <span></span>
+    <a href="case-study-application.html" class="cs-nav-link">Next case study →</a>
+  </nav>
+
+</div>
+</body>
+</html>
